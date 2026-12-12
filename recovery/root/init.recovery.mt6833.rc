@@ -78,6 +78,7 @@ service hal_cryptoeng_oplus /system/bin/vendor.oplus.hardware.cryptoeng@1.0-serv
     user root
     group root input sdcard_rw sdcard_r
     disabled
+    oneshot
     seclabel u:r:recovery:s0
 
 service keymaster-4-1 /system/bin/android.hardware.keymaster@4.1-service.trustonic
@@ -87,6 +88,7 @@ service keymaster-4-1 /system/bin/android.hardware.keymaster@4.1-service.truston
     seclabel u:r:recovery:s0
 
 service gatekeeperd /system/bin/gatekeeperd /data/misc/gatekeeperd
+    oneshot
     seclabel u:r:recovery:s0
 
 service gatekeeper-1-0 /system/bin/android.hardware.gatekeeper@1.0-service
@@ -121,4 +123,8 @@ on post-fs-data
     mkdir /data/vendor_de/0/cryptoeng 0770 system system
 
 on boot
+    # The GUI is drawn by the CPU. schedutil idles at 500 MHz and ramps up too slowly
+    # for scrolling, so run at full speed while in recovery.
+    write /sys/devices/system/cpu/cpufreq/policy0/scaling_governor performance
+    write /sys/devices/system/cpu/cpufreq/policy6/scaling_governor performance
     start health-hal-2-1
